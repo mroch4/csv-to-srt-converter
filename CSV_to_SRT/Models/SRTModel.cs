@@ -2,7 +2,7 @@
 
 namespace CSV_to_SRT.Models
 {
-	public class SRTModel
+	public class SrtModel
 	{
 		[Index(0)]
 		public int Id { get; set; }

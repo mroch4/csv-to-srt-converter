@@ -6,7 +6,7 @@ using CsvHelper.Configuration;
 using System.Globalization;
 
 var timer = Stopwatch.StartNew();
-var csvLines = new List<CSVModel>();
+var csvLines = new List<CsvModel>();
 
 var readConfiguration = new CsvConfiguration(CultureInfo.InvariantCulture)
 {
@@ -17,7 +17,7 @@ var inputPath = Path.Combine(AppContext.BaseDirectory, "input.csv");
 using (var reader = new StreamReader(inputPath))
 using (var csv = new CsvReader(reader, readConfiguration))
 {
-	var records = csv.GetRecords<CSVModel>();
+	var records = csv.GetRecords<CsvModel>();
 	csvLines.AddRange(records);
 }
 
@@ -26,8 +26,8 @@ var srtLines = csvLines.Select((item, index) =>
 	var nextItemIndex = index < csvLines.Count - 1 ? index + 1 : index;
 	var nextItemTiming = csvLines.ElementAt(nextItemIndex).Timing;
 
-	return new SRTModel()
-	{
+	return new SrtModel
+    {
 		Id = index + 1,
 		Text = item.Text.Trim(),
 		Timing = item.Timing.TimeFormatter(nextItemTiming)

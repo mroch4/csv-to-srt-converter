@@ -2,7 +2,7 @@
 
 namespace CSV_to_SRT.Models
 {
-	public class CSVModel
+	public class CsvModel
 	{
 		[Index(0)]
 		public string Timing { get; set; }
