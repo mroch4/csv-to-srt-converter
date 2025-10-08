@@ -1,51 +1,41 @@
-﻿using System.Diagnostics;
-using CSV_to_SRT;
+﻿using CSV_to_SRT;
 using CSV_to_SRT.Models;
 using CsvHelper;
 using CsvHelper.Configuration;
+using System.Diagnostics;
 using System.Globalization;
 
 var timer = Stopwatch.StartNew();
 var csvLines = new List<CsvModel>();
 
-var readConfiguration = new CsvConfiguration(CultureInfo.InvariantCulture)
-{
-	HasHeaderRecord = false,
-};
-
 var inputPath = Path.Combine(AppContext.BaseDirectory, "input.csv");
 using (var reader = new StreamReader(inputPath))
-using (var csv = new CsvReader(reader, readConfiguration))
+using (var csv = new CsvReader(reader, new CsvConfiguration(CultureInfo.InvariantCulture)
 {
-	var records = csv.GetRecords<CsvModel>();
-	csvLines.AddRange(records);
+    HasHeaderRecord = false,
+}))
+{
+    var records = csv.GetRecords<CsvModel>();
+    csvLines.AddRange(records);
 }
-
-var srtLines = csvLines.Select((item, index) =>
-{
-	var nextItemIndex = index < csvLines.Count - 1 ? index + 1 : index;
-	var nextItemTiming = csvLines.ElementAt(nextItemIndex).Timing;
-
-	return new SrtModel
-    {
-		Id = index + 1,
-		Text = item.Text.Trim(),
-		Timing = item.Timing.TimeFormatter(nextItemTiming)
-	};
-});
-
-var writeConfiguration = new CsvConfiguration(CultureInfo.InvariantCulture)
-{
-	Delimiter = "|",
-	HasHeaderRecord = false,
-	ShouldQuote = args => false
-};
 
 var outputPath = Path.Combine(AppContext.BaseDirectory, "output.csv");
 using (var writer = new StreamWriter(outputPath))
-using (var csv = new CsvWriter(writer, writeConfiguration))
+using (var csv = new CsvWriter(writer, new CsvConfiguration(CultureInfo.InvariantCulture)
 {
-	csv.WriteRecords(srtLines);
+    Delimiter = "|",
+    HasHeaderRecord = false,
+    ShouldQuote = _ => false
+}))
+{
+    csv.WriteRecords(csvLines.Select((item, index) => new SrtModel
+    {
+        Id = index + 1,
+        Text = item.Text.Trim(),
+        Timing = item.Timing.TimeFormatter(index < csvLines.Count - 1
+            ? csvLines[index + 1].Timing
+            : item.Timing)
+    }));
 }
 
 timer.Stop();
